@@ -1,0 +1,93 @@
+<div class="container mt-4">
+    <!-- Vezérlő pult (Nyomtatáskor rejtett) -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <h2>Közgyűlés Vezérlése (Admin)</h2>
+        <div class="d-flex gap-2">
+            <!-- ÚJ GOMB: Átirányítás a létrehozáshoz -->
+            <button class="btn btn-success" routerLink="/admin/create-meeting">
+                <i class="bi bi-plus-circle"></i> Új közgyűlés létrehozása
+            </button>
+            
+            <button class="btn btn-dark" (click)="printReport()">
+                <i class="bi bi-printer"></i> Jegyzőkönyv Export (PDF)
+            </button>
+        </div>
+    </div>
+
+    <!-- Határozatképesség mutató -->
+    <div class="row mb-4 no-print">
+        <div class="col-md-4">
+            <div class="card bg-light border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <h6 class="text-muted">Jelenléti arány</h6>
+                    <h3 [class.text-danger]="presentRatioSum < 5001">
+                        {{ presentRatioSum }} / {{ totalOwnershipInHouse }}
+                    </h3>
+                    <small *ngIf="presentRatioSum > 5000" class="text-success fw-bold">Határozatképes</small>
+                    <small *ngIf="presentRatioSum <= 5000" class="text-danger fw-bold">Nem határozatképes</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Napirendi pontok adminisztrációja -->
+    <div class="card shadow-sm mb-5 no-print">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Napirendi pont</th>
+                        <th>Státusz</th>
+                        <th>Szavazatok</th>
+                        <th>Műveletek</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of agendaItems">
+                        <td>
+                            <strong>{{ item.title }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge" [ngClass]="getStatusBadgeClass(item.status)">{{ item.status }}</span>
+                        </td>
+                        <td>
+                            <span *ngIf="item.status !== 'PENDING'">{{ getVoteProgress(item) }} tulajdonos</span>
+                        </td>
+                        <td>
+                            <button *ngIf="item.status === 'PENDING'" (click)="updateStatus(item.id, 'ACTIVE')"
+                                class="btn btn-sm btn-success">
+                                Szavazás indítása
+                            </button>
+                            <button *ngIf="item.status === 'ACTIVE'" (click)="updateStatus(item.id, 'CLOSED')"
+                                class="btn btn-sm btn-danger">
+                                Lezárás
+                            </button>
+                            <span *ngIf="item.status === 'CLOSED'" class="text-muted small">Véglegesítve</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- JEGYZŐKÖNYV SZAKASZ (Csak nyomtatáskor látszik, vagy a lap alján) -->
+    <div id="printable-report" class="print-only mt-5">
+        <h1 class="text-center">KÖZGYŰLÉSI JEGYZŐKÖNYV</h1>
+        <p class="text-center">Kelt: {{ today | date:'yyyy.MM.dd' }}</p>
+        <hr>
+        <div *ngFor="let item of agendaItems; let i = index" class="mb-4">
+            <h4>{{ i+1 }}. Napirendi pont: {{ item.title }}</h4>
+            <p>{{ item.description }}</p>
+
+            <div *ngIf="item.status === 'CLOSED'" class="border p-3 bg-light">
+                <strong>Eredmények (Tulajdoni hányad alapján):</strong><br>
+                IGEN: {{ item.resolutions[0].results?.yes }} th.<br>
+                NEM: {{ item.resolutions[0].results?.no }} th.<br>
+                TARTÓZKODIK: {{ item.resolutions[0].results?.abstain }} th.<br>
+                <strong>
+                    Határozat: {{ (item.resolutions[0]?.results?.yes ?? 0) > 5000 ? 'ELFOGADVA' : 'ELUTASÍTVA' }}
+                </strong>
+            </div>
+        </div>
+    </div>
+</div>

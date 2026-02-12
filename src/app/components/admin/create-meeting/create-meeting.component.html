@@ -1,0 +1,55 @@
+<div class="container mt-4">
+  <div class="card shadow p-4">
+    <h2 class="mb-4">Új Közgyűlés Létrehozása</h2>
+    
+    <form [formGroup]="meetingForm" (ngSubmit)="onSubmit()">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Közgyűlés megnevezése</label>
+          <input type="text" formControlName="title" class="form-control" placeholder="pl. 2025. Évi Rendes...">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Dátum és idő</label>
+          <input type="datetime-local" formControlName="meeting_date" class="form-control">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Helyszín</label>
+          <input type="text" formControlName="location" class="form-control">
+        </div>
+      </div>
+
+      <hr>
+      <h4>Napirendi pontok</h4>
+      
+      <div formArrayName="agenda_items">
+        <div *ngFor="let item of agendaItems.controls; let i=index" [formGroupName]="i" class="card mb-3 bg-light">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6>{{i + 1}}. Napirendi pont</h6>
+              <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeAgendaItem(i)">Törlés</button>
+            </div>
+            
+            <div class="mb-2">
+              <input type="text" formControlName="title" class="form-control" placeholder="Napirendi pont címe">
+            </div>
+            <div class="mb-2">
+              <textarea formControlName="description" class="form-control" placeholder="Részletes leírás (opcionális)"></textarea>
+            </div>
+            <div class="mb-2">
+              <input type="text" formControlName="resolution_text" class="form-control" placeholder="Határozati javaslat szövege">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-secondary mb-4" (click)="addAgendaItem()">
+        + Új napirendi pont hozzáadása
+      </button>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button type="button" class="btn btn-outline-secondary" (click)="router.navigate(['/admin'])">Mégse</button>
+        <button type="submit" class="btn btn-primary" [disabled]="meetingForm.invalid">Közgyűlés Mentése</button>
+      </div>
+    </form>
+  </div>
+</div>

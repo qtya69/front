@@ -1,0 +1,44 @@
+<div class="login-container d-flex align-items-center justify-content-center">
+  <div class="card shadow-lg border-0 p-4" style="max-width: 400px; width: 100%;">
+    <div class="text-center mb-4">
+      <i class="bi bi-houses-fill text-primary" style="font-size: 3rem;"></i>
+      <h2 class="fw-bold mt-2">Közgyűlés</h2>
+      <p class="text-muted">Digitális Szavazórendszer</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <!-- E-mail mező -->
+      <div class="mb-3">
+        <label class="form-label">E-mail cím</label>
+        <input type="email" formControlName="email" class="form-control form-control-lg" 
+               [class.is-invalid]="loginForm.get('email')?.touched && loginForm.get('email')?.invalid"
+               placeholder="pelda@email.hu">
+        <div class="invalid-feedback">Kérjük, adjon meg egy érvényes e-mail címet!</div>
+      </div>
+
+      <!-- Jelszó mező -->
+      <div class="mb-3">
+        <label class="form-label">Jelszó</label>
+        <input type="password" formControlName="password" class="form-control form-control-lg"
+               [class.is-invalid]="loginForm.get('password')?.touched && loginForm.get('password')?.invalid"
+               placeholder="******">
+        <div class="invalid-feedback">A jelszó megadása kötelező!</div>
+      </div>
+
+      <!-- Hibaüzenet -->
+      <div *ngIf="errorMessage" class="alert alert-danger py-2 small text-center">
+        {{ errorMessage }}
+      </div>
+
+      <!-- Beküldés -->
+      <button type="submit" [disabled]="loginForm.invalid || loading" class="btn btn-primary btn-lg w-100 mt-3">
+        <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+        Bejelentkezés
+      </button>
+    </form>
+
+    <div class="text-center mt-4">
+      <small class="text-muted">Társasházi Projektfeladat v1.0</small>
+    </div>
+  </div>
+</div>
