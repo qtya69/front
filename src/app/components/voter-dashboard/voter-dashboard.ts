@@ -35,6 +35,7 @@ export class VoterDashboardComponent implements OnInit {
         });
       },
       error: (err) => {
+        console.log(err);
         const errorMsg = err.error?.message || 'Már szavaztál erre a határozatra vagy nincs jogosultságod.';
         Swal.fire('Hiba', errorMsg, 'error');
       }
